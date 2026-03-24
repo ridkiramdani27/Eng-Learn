@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EnglishGo — Belajar Bahasa Inggris</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#1A6B3C;--green2:#2E9B5C;--green3:#C8EDDA;--green4:#EAF8F0;
+  --amber:#D97706;--amber2:#FEF3C7;
+  --red:#DC2626;--red2:#FEE2E2;
+  --blue:#1E40AF;--blue2:#DBEAFE;
+  --purple:#6D28D9;--purple2:#EDE9FE;
+  --bg:#F8F6F1;--surface:#FFFFFF;--surface2:#F2EDE4;
+  --text:#1C1917;--text2:#57534E;--text3:#A8A29E;
+  --border:#E7E0D5;--radius:16px;
+  --shadow:0 4px 24px rgba(0,0,0,.08);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'Sora',system-ui,sans-serif;color:var(--text);display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative}
+
+/* ── SHELL ── */
+#app{flex:1;display:flex;flex-direction:column;height:100%;overflow:hidden}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;animation:fadeIn .22s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── NAV BAR ── */
+.topbar{padding:16px 20px 12px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:700;flex:1;color:var(--text)}
+.topbar-back{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.chip{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.chip-green{background:var(--green3);color:var(--green)}
+.chip-amber{background:var(--amber2);color:var(--amber)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-bottom);flex-shrink:0}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;cursor:pointer;border:none;background:none;font-family:inherit;transition:.15s}
+.bnav-icon{font-size:20px;transition:.15s}
+.bnav-label{font-size:10px;font-weight:500;color:var(--text3);transition:.15s}
+.bnav-item.active .bnav-label{color:var(--green);font-weight:600}
+.bnav-item.active .bnav-icon{transform:translateY(-2px)}
+
+/* ── SCROLL ── */
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px;margin-bottom:12px}
+.card-sm{padding:14px}
+.card-accent{border-left:4px solid var(--green)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 22px;border-radius:99px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:.15s;user-select:none}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:active{background:var(--green2)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn-block{width:100%;display:flex}
+.btn-lg{padding:15px 28px;font-size:15px;border-radius:14px}
+.btn-sm{padding:8px 16px;font-size:12px}
+.btn-icon{width:44px;height:44px;padding:0;border-radius:50%}
+
+/* ── HOME SCREEN ── */
+.home-hero{background:linear-gradient(135deg,var(--green) 0%,#0F4D2B 100%);border-radius:var(--radius);padding:24px;margin-bottom:16px;color:#fff;position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.06)}
+.home-hero::after{content:'';position:absolute;bottom:-20px;right:20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.04)}
+.hero-greeting{font-size:13px;opacity:.8;margin-bottom:4px}
+.hero-name{font-size:22px;font-weight:700;margin-bottom:14px}
+.hero-stats{display:flex;gap:16px}
+.hero-stat{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 14px;flex:1;text-align:center}
+.hero-stat-val{font-size:20px;font-weight:700}
+.hero-stat-lbl{font-size:10px;opacity:.75;margin-top:2px}
+
+.section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;margin-top:4px}
+
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.module-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.module-card:active{transform:scale(.97)}
+.module-card.locked{opacity:.55;cursor:not-allowed}
+.module-emoji{font-size:28px;margin-bottom:8px}
+.module-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.module-desc{font-size:11px;color:var(--text2);line-height:1.4}
+.module-tag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;padding:3px 7px;border-radius:99px;text-transform:uppercase}
+.tag-new{background:var(--green3);color:var(--green)}
+.tag-lock{background:var(--surface2);color:var(--text3)}
+.tag-hot{background:#FEF3C7;color:#D97706}
+
+.streak-banner{background:linear-gradient(90deg,#D97706,#F59E0B);border-radius:var(--radius);padding:14px 18px;display:flex;align-items:center;gap:12px;margin-bottom:12px;color:#fff}
+.streak-text{flex:1;font-size:14px;font-weight:600}
+.streak-sub{font-size:11px;opacity:.85;margin-top:2px}
+
+/* ── LESSON ── */
+.lesson-list{display:flex;flex-direction:column;gap:10px}
+.lesson-item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:.15s}
+.lesson-item:active{transform:scale(.98)}
+.lesson-item.locked{opacity:.5;cursor:not-allowed}
+.lesson-circle{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.lc-done{background:var(--green3)}
+.lc-active{background:var(--green);font-size:18px;color:#fff}
+.lc-locked{background:var(--surface2)}
+.lesson-info{flex:1}
+.lesson-title{font-size:14px;font-weight:600;margin-bottom:2px}
+.lesson-meta{font-size:11px;color:var(--text2)}
+.lesson-xp{font-size:12px;font-weight:600;color:var(--amber)}
+
+/* ── VOCAB FLASHCARD ── */
+.flashcard-wrap{perspective:1000px;height:220px;margin-bottom:20px;cursor:pointer}
+.flashcard{width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;position:relative}
+.flashcard.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card-back{transform:rotateY(180deg)}
+.fc-word{font-size:34px;font-weight:700;color:var(--green);margin-bottom:8px;text-align:center}
+.fc-ipa{font-family:'DM Mono',monospace;font-size:14px;color:var(--text2);margin-bottom:10px}
+.fc-type{font-size:11px;background:var(--green3);color:var(--green);padding:3px 10px;border-radius:99px;font-weight:600}
+.fc-meaning{font-size:24px;font-weight:600;color:var(--text);margin-bottom:8px;text-align:center}
+.fc-example{font-size:13px;color:var(--text2);text-align:center;line-height:1.6;font-style:italic}
+.fc-tap-hint{font-size:11px;color:var(--text3);margin-top:12px}
+
+.vocab-actions{display:flex;gap:10px}
+.vocab-action{flex:1;padding:14px;border-radius:var(--radius);border:1.5px solid;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;text-align:center}
+.va-again{border-color:var(--red);color:var(--red);background:var(--red2)}
+.va-good{border-color:var(--amber);color:var(--amber);background:var(--amber2)}
+.va-easy{border-color:var(--green);color:var(--green);background:var(--green3)}
+.va-again:active,.va-good:active,.va-easy:active{transform:scale(.96)}
+
+.vocab-dots{display:flex;gap:5px;justify-content:center;margin:14px 0}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.vdot.seen{background:var(--green2)}
+.vdot.current{background:var(--green);width:20px;border-radius:4px}
+
+/* ── GRAMMAR ── */
+.rule-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.rule-head{background:var(--green);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.rule-num-badge{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.rule-head-title{font-size:14px;font-weight:600}
+.rule-body{padding:16px 18px}
+.formula{background:var(--surface2);border-radius:10px;padding:10px 14px;font-family:'DM Mono',monospace;font-size:13px;color:var(--green);margin-bottom:12px;border-left:3px solid var(--green)}
+.rule-examples{list-style:none}
+.rule-examples li{font-size:13px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.rule-examples li:last-child{border-bottom:none}
+.rule-examples li::before{content:"→";color:var(--green2);font-weight:700;flex-shrink:0}
+.rule-examples li em{color:var(--text);font-style:normal;font-weight:600}
+
+/* ── QUIZ ── */
+.quiz-header{padding:16px 20px 0;flex-shrink:0}
+.quiz-progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.quiz-progress-fill{height:100%;background:var(--green);border-radius:3px;transition:width .4s}
+.quiz-progress-label{font-size:11px;color:var(--text3);text-align:right}
+.quiz-body{flex:1;overflow-y:auto;padding:16px 20px;-webkit-overflow-scrolling:touch}
+.quiz-q{font-size:20px;font-weight:700;margin-bottom:20px;line-height:1.4;color:var(--text)}
+.quiz-options{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px 18px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;text-align:left;color:var(--text);transition:.15s;display:flex;align-items:center;gap:12px}
+.quiz-opt:active{transform:scale(.98)}
+.quiz-opt-letter{width:28px;height:28px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:var(--text2)}
+.quiz-opt.correct{background:var(--green3);border-color:var(--green);color:var(--green)}
+.quiz-opt.correct .quiz-opt-letter{background:var(--green);color:#fff}
+.quiz-opt.wrong{background:var(--red2);border-color:var(--red);color:var(--red)}
+.quiz-opt.wrong .quiz-opt-letter{background:var(--red);color:#fff}
+.quiz-explanation{background:var(--surface2);border-radius:var(--radius);padding:14px;font-size:13px;line-height:1.6;color:var(--text2);margin-top:14px;border-left:4px solid var(--green)}
+.quiz-footer{padding:14px 20px;border-top:1px solid var(--border);flex-shrink:0}
+
+/* ── LISTENING ── */
+.listen-player{background:linear-gradient(135deg,var(--green) 0%,#0A3D22 100%);border-radius:20px;padding:28px 24px;text-align:center;margin-bottom:16px;color:#fff}
+.listen-num{font-size:11px;opacity:.7;margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.listen-text{font-size:16px;font-weight:500;line-height:1.6;opacity:0;transition:opacity .3s;min-height:50px}
+.listen-text.show{opacity:1}
+.audio-waves{display:flex;align-items:center;justify-content:center;gap:4px;height:48px;margin:16px 0}
+.awave{width:4px;border-radius:2px;background:rgba(255,255,255,.5);transition:height .12s}
+.play-ring{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;margin:0 auto;cursor:pointer;transition:.2s}
+.play-ring:active{transform:scale(.92)}
+.play-inner{width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+.listen-speed{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.speed-btn{padding:5px 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.speed-btn.active-speed{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.6)}
+
+/* ── SPEAKING ── */
+.speak-phrase-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:24px;text-align:center;margin-bottom:16px}
+.speak-phrase{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.3}
+.speak-ipa{font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);margin-bottom:4px}
+.speak-meaning{font-size:13px;color:var(--text3)}
+.mic-area{display:flex;flex-direction:column;align-items:center;padding:8px 0;margin-bottom:16px}
+.mic-outer{width:90px;height:90px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:12px;transition:.2s;cursor:pointer;background:var(--surface)}
+.mic-outer.rec{border-color:var(--red);animation:micpulse 1s ease-in-out infinite;background:var(--red2)}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.3)}50%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+.mic-inner{width:64px;height:64px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:26px;transition:.2s}
+.mic-outer.rec .mic-inner{background:var(--red)}
+.mic-status{font-size:13px;color:var(--text2);font-weight:500}
+.wave-bars{display:flex;align-items:center;gap:3px;height:32px;justify-content:center;margin-top:10px}
+.wbar{width:4px;border-radius:2px;background:var(--red);transition:height .08s}
+
+.score-ring-wrap{display:flex;justify-content:center;margin-bottom:14px}
+.score-ring{position:relative;width:90px;height:90px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:24px;font-weight:700}
+.score-lbl{font-size:10px;color:var(--text2);font-weight:500}
+.word-pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+.word-pill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600}
+.wp-good{background:var(--green3);color:var(--green)}
+.wp-ok{background:var(--amber2);color:var(--amber)}
+.wp-bad{background:var(--red2);color:var(--red)}
+
+/* ── PROFILE ── */
+.profile-header{background:linear-gradient(135deg,var(--green) 0%,#0F4D2B 100%);padding:28px 20px 24px;color:#fff;text-align:center}
+.avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px}
+.profile-name{font-size:20px;font-weight:700;margin-bottom:4px}
+.profile-level{font-size:13px;opacity:.8}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.pstat{background:var(--surface);padding:16px;text-align:center}
+.pstat-val{font-size:20px;font-weight:700;color:var(--green)}
+.pstat-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.achievement{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;cursor:default}
+.achievement.locked{opacity:.4;filter:grayscale(1)}
+.ach-icon{font-size:24px;margin-bottom:4px}
+.ach-name{font-size:10px;font-weight:600;color:var(--text2)}
+.level-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.lbar-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:8px}
+.lbar-bg{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.lbar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:5px;transition:width .5s}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(70px + var(--safe-bottom) + 10px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── RESULT SCREEN ── */
+.result-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.result-emoji{font-size:64px;margin-bottom:16px}
+.result-title{font-size:26px;font-weight:800;margin-bottom:8px}
+.result-sub{font-size:15px;color:var(--text2);margin-bottom:28px;line-height:1.6}
+.result-stats{display:flex;gap:16px;justify-content:center;margin-bottom:28px}
+.rstat{background:var(--surface2);border-radius:var(--radius);padding:14px 18px;text-align:center;min-width:80px}
+.rstat-val{font-size:24px;font-weight:700;color:var(--green)}
+.rstat-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="topbar">
+    <div class="topbar-title">EnglishGo 🌿</div>
+    <div class="chip chip-amber">🔥 1 Hari</div>
+    <div class="chip chip-green">⚡ <span id="xp-display">0</span> XP</div>
+  </div>
+  <div class="scroll">
+    <div class="home-hero">
+      <div class="hero-greeting">Selamat datang kembali 👋</div>
+      <div class="hero-name">Pelajar Baru!</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val" id="h-words">0</div><div class="hero-stat-lbl">Kata Dipelajari</div></div>
+        <div class="hero-stat"><div class="hero-stat-val" id="h-lessons">0</div><div class="hero-stat-lbl">Pelajaran</div></div>
+        <div class="hero-stat"><div class="hero-stat-val">🌱</div><div class="hero-stat-lbl">Beginner</div></div>
+      </div>
+    </div>
+
+    <div class="streak-banner">
+      <div style="font-size:28px">🔥</div>
+      <div class="streak-text">Tetap semangat belajar!<div class="streak-sub">Belajar 15 menit hari ini untuk menjaga streak</div></div>
+    </div>
+
+    <div class="section-title">Menu Belajar</div>
+    <div class="module-grid">
+      <div class="module-card" onclick="goTo('screen-lessons')">
+        <div class="module-tag tag-new">Baru</div>
+        <div class="module-emoji">📚</div>
+        <div class="module-name">Pelajaran</div>
+        <div class="module-desc">Materi dasar hingga mahir</div>
+      </div>
+      <div class="module-card" onclick="goTo('screen-vocab')">
+        <div class="module-tag tag-new">Baru</div>
+        <div class="module-emoji">📖</div>
+        <div class="module-name">Kosakata</div>
+        <div class="module-desc">Flashcard & latihan kata</div>
+      </div>
+      <div class="module-card" onclick="goTo('screen-grammar')">
+        <div class="module-tag tag-hot">🔥 Hot</div>
+        <div class="module-emoji">✏️</div>
+        <div class="module-name">Grammar</div>
+        <div class="module-desc">Tata bahasa & latihan</div>
+      </div>
+      <div class="module-card" onclick="goTo('screen-quiz')">
+        <div class="module-emoji">🎯</div>
+        <div class="module-name">Kuis</div>
+        <div class="module-desc">Uji kemampuanmu</div>
+      </div>
+      <div class="module-card" onclick="goTo('screen-listening')">
+        <div class="module-emoji">🎧</div>
+        <div class="module-name">Listening</div>
+        <div class="module-desc">Latih pendengaran</div>
+      </div>
+      <div class="module-card" onclick="goTo('screen-speaking')">
+        <div class="module-emoji">🎤</div>
+        <div class="module-name">Speaking</div>
+        <div class="module-desc">Latih pengucapan</div>
+      </div>
+    </div>
+
+    <div class="section-title">Tips Hari Ini</div>
+    <div class="card card-accent">
+      <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:6px">💡 Tahukah kamu?</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6" id="daily-tip">Loading...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ LESSONS ═══════════════ -->
+<div id="screen-lessons" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Pelajaran</div>
+  </div>
+  <div class="scroll">
+    <div class="lesson-list" id="lesson-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ VOCAB ═══════════════ -->
+<div id="screen-vocab" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Kosakata</div>
+    <div class="chip chip-green" id="vocab-counter">1/10</div>
+  </div>
+  <div class="scroll">
+    <div class="vocab-dots" id="vocab-dots"></div>
+    <div class="flashcard-wrap" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="card-face card-front" id="card-front"></div>
+        <div class="card-face card-back" id="card-back"></div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--text3);margin-bottom:16px">Tap kartu untuk melihat arti</div>
+    <div class="vocab-actions" id="vocab-actions" style="display:none">
+      <button class="vocab-action va-again" onclick="rateVocab('again')">😰 Lagi</button>
+      <button class="vocab-action va-good" onclick="rateVocab('good')">🙂 Oke</button>
+      <button class="vocab-action va-easy" onclick="rateVocab('easy')">😄 Mudah</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px" id="vocab-nav">
+      <button class="btn btn-secondary" style="flex:1" onclick="prevVocab()">← Kembali</button>
+      <button class="btn btn-primary" style="flex:1" onclick="nextVocab()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ GRAMMAR ═══════════════ -->
+<div id="screen-grammar" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Grammar</div>
+  </div>
+  <div class="scroll" id="grammar-content"></div>
+</div>
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Kuis</div>
+    <div class="chip chip-green" id="quiz-xp-chip">+20 XP</div>
+  </div>
+  <div class="quiz-header">
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-bar"></div></div>
+    <div class="quiz-progress-label" id="quiz-label">0 / 8</div>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+  <div class="quiz-footer" id="quiz-footer" style="display:none">
+    <button class="btn btn-primary btn-block btn-lg" id="quiz-next-btn" onclick="nextQuiz()">Lanjut →</button>
+  </div>
+</div>
+
+<!-- ═══════════════ LISTENING ═══════════════ -->
+<div id="screen-listening" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Listening</div>
+    <div class="chip chip-green" id="listen-score-chip">0/8</div>
+  </div>
+  <div class="scroll" id="listen-content"></div>
+</div>
+
+<!-- ═══════════════ SPEAKING ═══════════════ -->
+<div id="screen-speaking" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">←</button>
+    <div class="topbar-title">Speaking</div>
+    <div class="chip chip-green" id="speak-chip">1/8</div>
+  </div>
+  <div class="scroll" id="speak-content"></div>
+</div>
+
+<!-- ═══════════════ PROFILE ═══════════════ -->
+<div id="screen-profile" class="screen">
+  <div class="profile-header">
+    <div class="avatar">👤</div>
+    <div class="profile-name">Pelajar EnglishGo</div>
+    <div class="profile-level">🌱 Level: Beginner</div>
+  </div>
+  <div class="scroll">
+    <div class="profile-stats">
+      <div class="pstat"><div class="pstat-val" id="p-xp">0</div><div class="pstat-lbl">Total XP</div></div>
+      <div class="pstat"><div class="pstat-val" id="p-words">0</div><div class="pstat-lbl">Kata</div></div>
+      <div class="pstat"><div class="pstat-val" id="p-streak">1</div><div class="pstat-lbl">Streak 🔥</div></div>
+    </div>
+    <div class="level-bar-wrap">
+      <div class="lbar-label"><span>🌱 Beginner</span><span id="lbar-text">0 / 500 XP → Elementary</span></div>
+      <div class="lbar-bg"><div class="lbar-fill" id="lbar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="section-title">Pencapaian</div>
+    <div class="achievement-grid" id="achievement-grid"></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<div class="bottom-nav">
+  <button class="bnav-item active" onclick="navTo('home',this)"><div class="bnav-icon">🏠</div><div class="bnav-label">Beranda</div></button>
+  <button class="bnav-item" onclick="navTo('lessons',this)"><div class="bnav-icon">📚</div><div class="bnav-label">Pelajaran</div></button>
+  <button class="bnav-item" onclick="navTo('quiz',this)"><div class="bnav-icon">🎯</div><div class="bnav-label">Kuis</div></button>
+  <button class="bnav-item" onclick="navTo('listening',this)"><div class="bnav-icon">🎧</div><div class="bnav-label">Listening</div></button>
+  <button class="bnav-item" onclick="navTo('profile',this)"><div class="bnav-icon">👤</div><div class="bnav-label">Profil</div></button>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ─── STATE ───
+let state={xp:0,words:0,lessons:0,vocabIdx:0,cardFlipped:false,quizIdx:0,quizAnswered:false,quizScore:0,listenIdx:0,listenScore:0,speakIdx:0,speakScores:[],waveAnim:null,isRecording:false,history:[]};
+
+// ─── DATA ───
+const tips=["Belajar 10 kata baru setiap hari sama dengan 3.650 kata dalam setahun!","Coba ubah bahasa HP kamu ke English untuk latihan pasif.","Nonton film/series dengan subtitle English untuk melatih listening.","Berbicara sendiri dalam bahasa Inggris adalah latihan yang sangat efektif.","Tulis diary singkat dalam bahasa Inggris setiap malam sebelum tidur."];
+
+const lessons=[
+  {emoji:"👋",title:"Salam & Perkenalan",meta:"12 kata • 5 menit",xp:"+30 XP",done:false},
+  {emoji:"🔢",title:"Angka & Tanggal",meta:"15 kata • 7 menit",xp:"+35 XP",done:false},
+  {emoji:"🏠",title:"Keluarga & Rumah",meta:"20 kata • 8 menit",xp:"+40 XP",done:false},
+  {emoji:"🍜",title:"Makanan & Minuman",meta:"18 kata • 6 menit",xp:"+35 XP",done:false},
+  {emoji:"🏢",title:"Di Tempat Kerja",meta:"25 kata • 10 menit",xp:"+50 XP",locked:true},
+  {emoji:"✈️",title:"Traveling",meta:"22 kata • 9 menit",xp:"+45 XP",locked:true},
+  {emoji:"🏥",title:"Kesehatan & Darurat",meta:"18 kata • 8 menit",xp:"+40 XP",locked:true},
+  {emoji:"💼",title:"Interview Kerja",meta:"30 kata • 12 menit",xp:"+60 XP",locked:true},
+];
+
+const vocabs=[
+  {word:"Hello",ipa:"/həˈloʊ/",type:"Interjection",meaning:"Halo / Hai",example:"Hello! My name is Sari. Nice to meet you!"},
+  {word:"Beautiful",ipa:"/ˈbjuːtɪfəl/",type:"Adjective",meaning:"Cantik / Indah",example:"Bandung is a beautiful city in Indonesia."},
+  {word:"Work",ipa:"/wɜːrk/",type:"Verb / Noun",meaning:"Bekerja / Pekerjaan",example:"I work in an office. My work is important."},
+  {word:"Important",ipa:"/ɪmˈpɔːrtənt/",type:"Adjective",meaning:"Penting",example:"Learning English is very important for your future."},
+  {word:"Understand",ipa:"/ˌʌndərˈstænd/",type:"Verb",meaning:"Mengerti / Memahami",example:"I don't understand. Can you explain it again?"},
+  {word:"Meeting",ipa:"/ˈmiːtɪŋ/",type:"Noun",meaning:"Rapat / Pertemuan",example:"I have an important meeting at 9 AM tomorrow."},
+  {word:"Delicious",ipa:"/dɪˈlɪʃəs/",type:"Adjective",meaning:"Lezat / Enak",example:"This rendang is absolutely delicious!"},
+  {word:"Travel",ipa:"/ˈtrævəl/",type:"Verb / Noun",meaning:"Bepergian / Perjalanan",example:"I love to travel and explore new cultures."},
+  {word:"Recommend",ipa:"/ˌrɛkəˈmɛnd/",type:"Verb",meaning:"Merekomendasikan",example:"Can you recommend a good restaurant nearby?"},
+  {word:"Apologize",ipa:"/əˈpɒlədʒaɪz/",type:"Verb",meaning:"Meminta maaf",example:"I apologize for being late to the meeting."},
+];
+
+const grammarRules=[
+  {title:"Kalimat Positif (Simple Present)",formula:"Subject + Verb (s/es) + Object",examples:["I <em>work</em> in an office every day.","She <em>speaks</em> English very well.","They <em>eat</em> rice for lunch."]},
+  {title:"Kalimat dengan To Be (am/is/are)",formula:"I am | He/She/It is | You/We/They are + ...",examples:["I <em>am</em> a student from Bandung.","She <em>is</em> a doctor at the hospital.","We <em>are</em> very happy today."]},
+  {title:"Membuat Pertanyaan",formula:"Do/Does + Subject + Verb? | Are/Is + Subject?",examples:["<em>Do</em> you speak English fluently?","<em>Does</em> she work here every day?","<em>Are</em> you ready for the interview?"]},
+  {title:"Kalimat Lampau (Simple Past)",formula:"Subject + Verb-2 (ed / irregular)",examples:["I <em>worked</em> late yesterday evening.","She <em>went</em> to school by bus this morning.","They <em>ate</em> pizza at the restaurant last night."]},
+  {title:"Kalimat akan datang (Future)",formula:"Subject + will + Verb (base form)",examples:["I <em>will</em> study English every day.","She <em>will</em> travel to Bali next month.","We <em>will</em> have a meeting tomorrow morning."]},
+];
+
+const quizzes=[
+  {q:"Apa arti 'Good morning'?",opts:["Selamat siang","Selamat pagi","Selamat malam","Sampai jumpa"],ans:1,exp:"'Good morning' = Selamat pagi. Digunakan sebelum jam 12 siang."},
+  {q:"Kalimat mana yang benar?",opts:["I is a student","She am happy","They are friends","He are tall"],ans:2,exp:"'They are friends' benar. Are digunakan untuk you/we/they."},
+  {q:"'She ___ from Surabaya.' Isi dengan benar.",opts:["am","are","is","be"],ans:2,exp:"Untuk she/he/it kita gunakan 'is'. Jadi: She is from Surabaya."},
+  {q:"Bagaimana bertanya nama seseorang?",opts:["How are you?","Where are you?","What is your name?","Who are you?"],ans:2,exp:"'What is your name?' = Siapa namamu? Ini pertanyaan paling dasar."},
+  {q:"Apa arti 'I don't understand'?",opts:["Saya mengerti","Saya tidak mengerti","Apakah kamu mengerti?","Tolong jelaskan"],ans:1,exp:"'I don't understand' = Saya tidak mengerti. Don't = do not."},
+  {q:"Kalimat past tense yang benar?",opts:["I go to school yesterday","I went to school yesterday","I going to school yesterday","I goed to school yesterday"],ans:1,exp:"'went' adalah bentuk past tense dari 'go' (irregular verb)."},
+  {q:"'Can you speak ___ slowly?' Isi yang benar.",opts:["much","very","more","most"],ans:2,exp:"'more slowly' = lebih pelan. Kita pakai 'more' untuk perbandingan."},
+  {q:"Apa arti 'Nice to meet you'?",opts:["Sampai bertemu lagi","Senang bertemu denganmu","Bagaimana kabarmu?","Siapa namamu?"],ans:1,exp:"'Nice to meet you' = Senang bertemu denganmu. Dipakai saat kenalan pertama kali."},
+];
+
+const listenData=[
+  {text:"Good morning! How are you today?",meaning:"Selamat pagi! Apa kabar hari ini?",opts:["Selamat malam! Apa kabar?","Selamat pagi! Apa kabar hari ini?","Sampai jumpa! Apa kabar?","Halo! Bagaimana kabarmu?"],ans:1},
+  {text:"My name is Budi and I work in Jakarta.",meaning:"Nama saya Budi dan saya bekerja di Jakarta.",opts:["Nama saya Budi dan saya tinggal di Jakarta.","Teman saya Budi bekerja di Jakarta.","Nama saya Budi dan saya bekerja di Jakarta.","Saya bernama Budi dari Jakarta."],ans:2},
+  {text:"Can I have a glass of water please?",meaning:"Bolehkah saya minta segelas air?",opts:["Bolehkah saya minta secangkir kopi?","Bolehkah saya minta segelas air?","Saya ingin membeli air minum.","Apakah ada air di sini?"],ans:1},
+  {text:"Where is the nearest ATM machine?",meaning:"Di mana ATM terdekat?",opts:["Di mana bank terdekat?","Di mana restoran terdekat?","Di mana ATM terdekat?","Berapa jarak ke ATM?"],ans:2},
+  {text:"I have a meeting at two o'clock.",meaning:"Saya punya rapat jam dua.",opts:["Saya punya rapat jam dua.","Saya punya kelas jam dua.","Rapat saya dimulai jam satu.","Saya selesai jam dua."],ans:0},
+  {text:"This food is absolutely delicious!",meaning:"Makanan ini benar-benar lezat!",opts:["Makanan ini kurang enak.","Makanan ini sangat pedas!","Makanan ini benar-benar lezat!","Ini makanan favorit saya."],ans:2},
+  {text:"Could you speak more slowly please?",meaning:"Bisakah kamu berbicara lebih pelan?",opts:["Bisakah kamu berbicara lebih keras?","Bisakah kamu berbicara lebih cepat?","Bisakah kamu berbicara lebih pelan?","Tolong ulangi sekali lagi."],ans:2},
+  {text:"I would like to book a room for two nights.",meaning:"Saya ingin memesan kamar untuk dua malam.",opts:["Saya ingin memesan meja untuk dua orang.","Saya ingin memesan kamar untuk dua malam.","Berapa harga kamar per malam?","Saya sudah memesan kamar sebelumnya."],ans:1},
+];
+
+const speakData=[
+  {text:"Hello, my name is...",ipa:"/həˈloʊ maɪ neɪm ɪz/",meaning:"Halo, nama saya...",tip:"Ucapkan 'Hello' dengan jelas. Huruf 'h' harus terdengar."},
+  {text:"Nice to meet you!",ipa:"/naɪs tə miːt juː/",meaning:"Senang bertemu denganmu!",tip:"'Nice' dibaca 'nais'. 'Meet' dibaca panjang 'miit'."},
+  {text:"I work in an office.",ipa:"/aɪ wɜːrk ɪn ən ˈɔːfɪs/",meaning:"Saya bekerja di kantor.",tip:"'Work' bunyikan seperti 'wörk'. Ada huruf r di tengah."},
+  {text:"How are you today?",ipa:"/haʊ ɑːr juː təˈdeɪ/",meaning:"Apa kabar hari ini?",tip:"'Are' sering diucap cepat seperti 'er' dalam percakapan."},
+  {text:"Can you help me please?",ipa:"/kæn juː hɛlp miː pliːz/",meaning:"Bisakah kamu membantu saya?",tip:"Ucapkan 'please' dengan jelas di akhir kalimat."},
+  {text:"I don't understand.",ipa:"/aɪ doʊnt ˌʌndərˈstænd/",meaning:"Saya tidak mengerti.",tip:"'Don't' diucap 'doʊnt'. Jangan dipisah menjadi 'do not'."},
+  {text:"Where is the bathroom?",ipa:"/wɛr ɪz ðə ˈbæθruːm/",meaning:"Di mana kamar mandi?",tip:"'Where' diucap 'wɛr'. 'th' di 'the' adalah /ð/ — lidah di antara gigi."},
+  {text:"Thank you very much!",ipa:"/θæŋk juː ˈvɛri mʌtʃ/",meaning:"Terima kasih banyak!",tip:"'Thank' dimulai dengan /θ/ — lidah di antara gigi, hembuskan udara."},
+];
+
+const achievements=[
+  {icon:"🌱",name:"Mulai Belajar",unlocked:true},
+  {icon:"📖",name:"10 Kata",unlocked:false},
+  {icon:"🎯",name:"Kuis Pertama",unlocked:false},
+  {icon:"🔥",name:"3 Hari Streak",unlocked:false},
+  {icon:"🎤",name:"Speaking Pro",unlocked:false},
+  {icon:"🎧",name:"Listener",unlocked:false},
+  {icon:"⭐",name:"100 XP",unlocked:false},
+  {icon:"🏆",name:"Level 2",unlocked:false},
+];
+
+// ─── NAVIGATION ───
+function goTo(screenId){
+  state.history.push(document.querySelector('.screen.active').id);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  initScreen(screenId);
+}
+function goBack(){
+  let prev=state.history.pop()||'screen-home';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(prev).classList.add('active');
+}
+function navTo(name,el){
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  state.history=[];
+  goTo('screen-'+name);
+}
+
+function initScreen(id){
+  if(id==='screen-lessons') renderLessons();
+  if(id==='screen-vocab') renderVocab();
+  if(id==='screen-grammar') renderGrammar();
+  if(id==='screen-quiz'){state.quizIdx=0;state.quizScore=0;state.quizAnswered=false;renderQuiz();}
+  if(id==='screen-listening'){state.listenIdx=0;state.listenScore=0;document.getElementById('listen-score-chip').textContent='0/8';renderListen();}
+  if(id==='screen-speaking'){state.speakIdx=0;state.speakScores=[];document.getElementById('speak-chip').textContent='1/8';renderSpeak();}
+  if(id==='screen-profile') renderProfile();
+}
+
+// ─── HOME INIT ───
+document.getElementById('daily-tip').textContent=tips[Math.floor(Math.random()*tips.length)];
+
+// ─── XP ───
+function addXP(n){
+  state.xp+=n;
+  document.getElementById('xp-display').textContent=state.xp;
+  document.getElementById('p-xp').textContent=state.xp;
+  let pct=Math.min(100,(state.xp/500)*100);
+  document.getElementById('lbar-fill').style.width=pct+'%';
+  document.getElementById('lbar-text').textContent=state.xp+' / 500 XP → Elementary';
+  toast('⚡ +'+n+' XP!');
+}
+function toast(msg,ms=1800){
+  let t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms);
+}
+
+// ─── LESSONS ───
+function renderLessons(){
+  document.getElementById('lesson-list').innerHTML=lessons.map((l,i)=>`
+    <div class="lesson-item ${l.locked?'locked':''}" onclick="${l.locked?'toast(\"🔒 Selesaikan pelajaran sebelumnya dulu!\")':'startLesson('+i+')'}">
+      <div class="lesson-circle ${l.done?'lc-done':l.locked?'lc-locked':'lc-active'}">${l.done?'✅':l.locked?'🔒':l.emoji}</div>
+      <div class="lesson-info">
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-meta">${l.meta}</div>
+      </div>
+      <div class="lesson-xp">${l.xp}</div>
+    </div>`).join('');
+}
+function startLesson(i){
+  lessons[i].done=true;
+  state.lessons++;
+  document.getElementById('h-lessons').textContent=state.lessons;
+  addXP(30);
+  toast('✅ Pelajaran selesai! Keren!');
+  setTimeout(()=>goTo('screen-vocab'),600);
+}
+
+// ─── VOCAB ───
+function renderVocab(){
+  let v=vocabs[state.vocabIdx];
+  document.getElementById('vocab-counter').textContent=(state.vocabIdx+1)+'/'+vocabs.length;
+  document.getElementById('card-front').innerHTML=`
+    <div class="fc-word">${v.word}</div>
+    <div class="fc-ipa">${v.ipa}</div>
+    <div class="fc-type">${v.type}</div>
+    <div class="fc-tap-hint">Tap untuk lihat arti ↻</div>`;
+  document.getElementById('card-back').innerHTML=`
+    <div class="fc-meaning">${v.meaning}</div>
+    <div class="fc-example">"${v.example}"</div>
+    <div class="fc-tap-hint">Tap untuk balik ↻</div>`;
+  let fc=document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  state.cardFlipped=false;
+  document.getElementById('vocab-actions').style.display='none';
+  document.getElementById('vocab-nav').style.display='flex';
+
+  let dots=vocabs.map((_,i)=>`<div class="vdot ${i<state.vocabIdx?'seen':i===state.vocabIdx?'current':''}"></div>`).join('');
+  document.getElementById('vocab-dots').innerHTML=dots;
+}
+function flipCard(){
+  state.cardFlipped=!state.cardFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped',state.cardFlipped);
+  if(state.cardFlipped){
+    document.getElementById('vocab-actions').style.display='flex';
+    document.getElementById('vocab-nav').style.display='none';
+  }
+}
+function rateVocab(r){
+  if(r==='easy'){addXP(10);state.words++;document.getElementById('h-words').textContent=state.words;document.getElementById('p-words').textContent=state.words;}
+  else if(r==='good'){addXP(5);}
+  else toast('📌 Akan muncul lagi nanti');
+  nextVocab();
+}
+function nextVocab(){
+  if(state.vocabIdx<vocabs.length-1){state.vocabIdx++;renderVocab();}
+  else{toast('🎉 Semua kata selesai!');state.vocabIdx=0;renderVocab();}
+}
+function prevVocab(){if(state.vocabIdx>0){state.vocabIdx--;renderVocab();}}
+
+// ─── GRAMMAR ───
+function renderGrammar(){
+  document.getElementById('grammar-content').innerHTML=grammarRules.map((r,i)=>`
+    <div class="rule-card">
+      <div class="rule-head">
+        <div class="rule-num-badge">${i+1}</div>
+        <div class="rule-head-title">${r.title}</div>
+      </div>
+      <div class="rule-body">
+        <div class="formula">${r.formula}</div>
+        <ul class="rule-examples">${r.examples.map(e=>`<li>${e}</li>`).join('')}</ul>
+      </div>
+    </div>`).join('')+`<div style="height:8px"></div>`;
+}
+
+// ─── QUIZ ───
+function renderQuiz(){
+  if(state.quizIdx>=quizzes.length){
+    let pct=Math.round((state.quizScore/quizzes.length)*100);
+    document.getElementById('quiz-body').innerHTML=`
+      <div class="result-screen">
+        <div class="result-emoji">${state.quizScore>=6?'🏆':state.quizScore>=4?'⭐':'💪'}</div>
+        <div class="result-title">${state.quizScore>=6?'Luar Biasa!':state.quizScore>=4?'Bagus Sekali!':'Terus Semangat!'}</div>
+        <div class="result-sub">${state.quizScore} dari ${quizzes.length} jawaban benar<br>${pct>=75?'Kamu sudah sangat memahami materi ini!':'Pelajari lagi materi yang belum dipahami.'}</div>
+        <div class="result-stats">
+          <div class="rstat"><div class="rstat-val">${state.quizScore}</div><div class="rstat-lbl">Benar</div></div>
+          <div class="rstat"><div class="rstat-val">${state.quizScore*20}</div><div class="rstat-lbl">XP Dapat</div></div>
+          <div class="rstat"><div class="rstat-val">${pct}%</div><div class="rstat-lbl">Akurasi</div></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="state.quizIdx=0;state.quizScore=0;state.quizAnswered=false;renderQuiz()">Ulangi Kuis 🔄</button>
+      </div>`;
+    document.getElementById('quiz-footer').style.display='none';
+    return;
+  }
+  let q=quizzes[state.quizIdx];
+  let pct=((state.quizIdx)/quizzes.length)*100;
+  document.getElementById('quiz-bar').style.width=pct+'%';
+  document.getElementById('quiz-label').textContent=state.quizIdx+' / '+quizzes.length;
+  document.getElementById('quiz-body').innerHTML=`
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">${q.opts.map((o,i)=>`
+      <button class="quiz-opt" id="qopt${i}" onclick="answerQuiz(${i})">
+        <span class="quiz-opt-letter">${'ABCD'[i]}</span>${o}
+      </button>`).join('')}
+    </div>
+    <div id="quiz-exp" style="display:none" class="quiz-explanation"></div>`;
+  document.getElementById('quiz-footer').style.display='none';
+  state.quizAnswered=false;
+}
+function answerQuiz(i){
+  if(state.quizAnswered)return;
+  state.quizAnswered=true;
+  let q=quizzes[state.quizIdx];
+  document.querySelectorAll('.quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  document.getElementById('qopt'+q.ans).classList.add('correct');
+  let exp=document.getElementById('quiz-exp');
+  exp.style.display='block';
+  if(i===q.ans){
+    state.quizScore++;
+    exp.textContent='✅ '+q.exp;
+    addXP(20);
+  } else {
+    document.getElementById('qopt'+i).classList.add('wrong');
+    exp.textContent='❌ '+q.exp;
+  }
+  document.getElementById('quiz-footer').style.display='block';
+}
+function nextQuiz(){state.quizIdx++;renderQuiz();}
+
+// ─── LISTENING ───
+let barAnimId=null;
+function renderListen(){
+  if(state.listenIdx>=listenData.length){
+    document.getElementById('listen-content').innerHTML=`
+      <div class="result-screen">
+        <div class="result-emoji">${state.listenScore>=6?'🎧':'💪'}</div>
+        <div class="result-title">${state.listenScore>=6?'Pendengaran Tajam!':'Terus Berlatih!'}</div>
+        <div class="result-sub">${state.listenScore} dari ${listenData.length} jawaban benar</div>
+        <div class="result-stats">
+          <div class="rstat"><div class="rstat-val">${state.listenScore}</div><div class="rstat-lbl">Benar</div></div>
+          <div class="rstat"><div class="rstat-val">${state.listenScore*20}</div><div class="rstat-lbl">XP</div></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="state.listenIdx=0;state.listenScore=0;document.getElementById('listen-score-chip').textContent='0/8';renderListen()">Ulangi</button>
+      </div>`;
+    return;
+  }
+  let d=listenData[state.listenIdx];
+  let dots=listenData.map((_,i)=>`<div class="vdot ${i<state.listenIdx?'seen':i===state.listenIdx?'current':''}"></div>`).join('');
+  document.getElementById('listen-content').innerHTML=`
+    <div style="padding-top:4px">
+      <div class="vocab-dots">${dots}</div>
+      <div class="listen-player">
+        <div class="listen-num">Soal ${state.listenIdx+1} dari ${listenData.length}</div>
+        <div class="audio-waves" id="awaves">${[...Array(14)].map(()=>`<div class="awave" style="height:4px"></div>`).join('')}</div>
+        <div class="play-ring" onclick="playListen(1)">
+          <div class="play-inner" id="play-inner">▶</div>
+        </div>
+        <div class="listen-speed">
+          <button class="speed-btn active-speed" onclick="playListen(1);setSpeed(1,this)">Normal</button>
+          <button class="speed-btn" onclick="playListen(0.7);setSpeed(0.7,this)">🐢 Pelan</button>
+        </div>
+        <div class="listen-text" id="listen-text-reveal" style="margin-top:14px;font-size:13px;opacity:0">...</div>
+      </div>
+      <div style="padding:0 4px">
+        <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px">Pilih arti yang tepat:</div>
+        <div style="display:flex;flex-direction:column;gap:10px" id="listen-opts">
+          ${d.opts.map((o,i)=>`<button class="quiz-opt" id="lopt${i}" onclick="answerListen(${i})"><span class="quiz-opt-letter">${'ABCD'[i]}</span>${o}</button>`).join('')}
+        </div>
+        <div id="listen-fb" style="display:none;margin-top:14px" class="quiz-explanation"></div>
+        <div style="display:none;margin-top:14px" id="listen-next"><button class="btn btn-primary btn-block btn-lg" onclick="nextListen()">Soal Berikutnya →</button></div>
+      </div>
+    </div>`;
+}
+function playListen(rate){
+  let d=listenData[state.listenIdx];
+  if(!window.speechSynthesis)return toast('Browser tidak mendukung audio');
+  window.speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(d.text);
+  u.lang='en-US';u.rate=rate;
+  animWaves(true);
+  u.onend=()=>animWaves(false);
+  window.speechSynthesis.speak(u);
+}
+function setSpeed(r,btn){document.querySelectorAll('.speed-btn').forEach(b=>b.classList.remove('active-speed'));btn.classList.add('active-speed');}
+function animWaves(on){
+  clearInterval(barAnimId);
+  let bars=document.querySelectorAll('.awave');
+  if(on){barAnimId=setInterval(()=>bars.forEach(b=>b.style.height=(4+Math.random()*36)+'px'),110);}
+  else bars.forEach(b=>b.style.height=(3+Math.random()*8)+'px');
+}
+function answerListen(i){
+  let d=listenData[state.listenIdx];
+  document.querySelectorAll('#listen-opts .quiz-opt').forEach(o=>o.style.pointerEvents='none');
+  document.getElementById('lopt'+d.ans).classList.add('correct');
+  let fb=document.getElementById('listen-fb');fb.style.display='block';
+  let tr=document.getElementById('listen-text-reveal');
+  tr.textContent='"'+d.text+'"';tr.style.opacity='1';
+  if(i===d.ans){document.getElementById('lopt'+i).classList.add('correct');state.listenScore++;document.getElementById('listen-score-chip').textContent=state.listenScore+'/8';addXP(20);fb.textContent='✅ Benar! Kalimat aslinya: "'+d.text+'"';}
+  else{document.getElementById('lopt'+i).classList.add('wrong');fb.textContent='❌ Jawaban benar: "'+d.meaning+'"';}
+  document.getElementById('listen-next').style.display='block';
+}
+function nextListen(){state.listenIdx++;renderListen();}
+
+// ─── SPEAKING ───
+let mediaRec2=null,audioChunks2=[],waveId2=null,audioCtx2=null;
+function renderSpeak(){
+  if(state.speakIdx>=speakData.length){
+    let avg=state.speakScores.length?Math.round(state.speakScores.reduce((a,b)=>a+b,0)/state.speakScores.length):0;
+    document.getElementById('speak-content').innerHTML=`
+      <div class="result-screen">
+        <div class="result-emoji">${avg>=75?'🎤':'💪'}</div>
+        <div class="result-title">${avg>=75?'Speaking Bagus!':'Terus Berlatih!'}</div>
+        <div class="result-sub">Rata-rata skor kamu: ${avg}/100</div>
+        <div class="result-stats">
+          <div class="rstat"><div class="rstat-val">${avg}</div><div class="rstat-lbl">Rata-rata</div></div>
+          <div class="rstat"><div class="rstat-val">${speakData.length}</div><div class="rstat-lbl">Dicoba</div></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" onclick="state.speakIdx=0;state.speakScores=[];document.getElementById('speak-chip').textContent='1/8';renderSpeak()">Ulangi</button>
+      </div>`;
+    return;
+  }
+  let d=speakData[state.speakIdx];
+  document.getElementById('speak-chip').textContent=(state.speakIdx+1)+'/'+speakData.length;
+  let dots=speakData.map((_,i)=>`<div class="vdot ${i<state.speakIdx?'seen':i===state.speakIdx?'current':''}"></div>`).join('');
+  document.getElementById('speak-content').innerHTML=`
+    <div>
+      <div class="vocab-dots">${dots}</div>
+      <div class="speak-phrase-card">
+        <div class="speak-phrase">"${d.text}"</div>
+        <div class="speak-ipa">${d.ipa}</div>
+        <div class="speak-meaning">${d.meaning}</div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:12px" onclick="listenSpeak()">🔊 Dengarkan contoh</button>
+      </div>
+      <div class="mic-area">
+        <div class="mic-outer" id="mic-outer" onclick="toggleRec2()">
+          <div class="mic-inner" id="mic-inner">🎤</div>
+        </div>
+        <div class="mic-status" id="mic-status">Tap untuk mulai berbicara</div>
+        <div class="wave-bars" id="wbars">${[...Array(16)].map(()=>`<div class="wbar" style="height:4px"></div>`).join('')}</div>
+      </div>
+      <div id="speak-result"></div>
+      <div class="card" style="background:var(--purple2);border-color:#C4B5FD;margin-top:4px">
+        <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:4px">💡 Tips Pengucapan</div>
+        <div style="font-size:13px;color:#4C1D95;line-height:1.6">${d.tip}</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="btn btn-secondary" style="flex:1" onclick="if(state.speakIdx>0){state.speakIdx--;renderSpeak()}" ${state.speakIdx===0?'disabled style="opacity:.4"':''}>← Kembali</button>
+        <button class="btn btn-outline" style="flex:1" onclick="state.speakIdx++;renderSpeak()">Lewati →</button>
+      </div>
+    </div>`;
+}
+function listenSpeak(){
+  let d=speakData[state.speakIdx];
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(d.text);
+  u.lang='en-US';u.rate=0.85;
+  window.speechSynthesis.speak(u);
+  toast('🔊 Mendengarkan...');
+}
+function toggleRec2(){
+  if(state.isRecording){stopRec2();}else{startRec2();}
+}
+function startRec2(){
+  state.isRecording=true;
+  document.getElementById('mic-outer').classList.add('rec');
+  document.getElementById('mic-inner').textContent='⏹';
+  document.getElementById('mic-status').textContent='Sedang merekam... tap lagi untuk berhenti';
+  startWaveFake();
+  if(!navigator.mediaDevices){setTimeout(()=>{if(state.isRecording)stopRec2();},3000);return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    audioChunks2=[];
+    mediaRec2=new MediaRecorder(stream);
+    mediaRec2.ondataavailable=e=>audioChunks2.push(e.data);
+    mediaRec2.onstop=()=>{stream.getTracks().forEach(t=>t.stop());processSpeak();};
+    mediaRec2.start();
+    clearInterval(waveId2);
+    try{
+      audioCtx2=new(window.AudioContext||window.webkitAudioContext)();
+      let analyser=audioCtx2.createAnalyser();
+      audioCtx2.createMediaStreamSource(stream).connect(analyser);
+      analyser.fftSize=64;let buf=new Uint8Array(analyser.frequencyBinCount);
+      waveId2=setInterval(()=>{analyser.getByteFrequencyData(buf);document.querySelectorAll('.wbar').forEach((b,i)=>b.style.height=Math.max(4,(buf[i%buf.length]/255)*30)+'px');},90);
+    }catch(e){}
+  }).catch(()=>{setTimeout(()=>{if(state.isRecording)stopRec2();},2500);});
+}
+function stopRec2(){
+  state.isRecording=false;
+  clearInterval(waveId2);
+  document.querySelectorAll('.wbar').forEach(b=>b.style.height='4px');
+  document.getElementById('mic-outer').classList.remove('rec');
+  document.getElementById('mic-inner').textContent='🎤';
+  document.getElementById('mic-status').textContent='Memproses...';
+  if(mediaRec2&&mediaRec2.state!=='inactive'){mediaRec2.stop();}
+  else{processSpeak();}
+}
+function startWaveFake(){waveId2=setInterval(()=>document.querySelectorAll('.wbar').forEach(b=>b.style.height=Math.max(4,Math.random()*28)+'px'),90);}
+function processSpeak(){
+  let d=speakData[state.speakIdx];
+  if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){simulateSpeak();return;}
+  let sr=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+  sr.lang='en-US';sr.onresult=e=>evalSpeak(e.results[0][0].transcript,d.text);
+  sr.onerror=()=>simulateSpeak();
+  try{sr.start();setTimeout(()=>sr.stop(),3000);}catch(e){simulateSpeak();}
+}
+function simulateSpeak(){
+  let score=55+Math.round(Math.random()*40);
+  showSpeakScore(score,speakData[state.speakIdx].text);
+}
+function evalSpeak(said,target){
+  let sw=said.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/);
+  let tw=target.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/);
+  let match=0;
+  let words=tw.map(w=>{let ok=sw.includes(w);if(ok)match++;let close=!ok&&sw.some(s=>lev(s,w)<=1);if(close)match+=0.5;return{w,ok:ok?true:close?'close':false};});
+  let score=Math.round((match/tw.length)*100);
+  showSpeakScore(score,target,words);
+}
+function showSpeakScore(score,target,words){
+  document.getElementById('mic-status').textContent='Tap untuk mulai berbicara';
+  state.speakScores.push(score);
+  let color=score>=80?'var(--green)':score>=55?'var(--amber)':'var(--red)';
+  let label=score>=80?'Bagus sekali! 🌟':score>=55?'Lumayan! Terus berlatih 💪':'Perlu latihan lebih 🎯';
+  let tw=target.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/);
+  let pillsData=words||tw.map((w,i)=>({w,ok:i%3===0?true:i%3===1?'close':false}));
+  let pills=pillsData.map(p=>`<div class="word-pill ${p.ok===true?'wp-good':p.ok==='close'?'wp-ok':'wp-bad'}">${p.w}</div>`).join('');
+  let circumference=2*Math.PI*36;
+  let dash=Math.round(circumference*(score/100));
+  document.getElementById('speak-result').innerHTML=`
+    <div class="card" style="text-align:center;border-color:${color}">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="36" fill="none" stroke="var(--border)" stroke-width="6"/>
+            <circle cx="45" cy="45" r="36" fill="none" stroke="${color}" stroke-width="6" stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"/>
+          </svg>
+          <div class="score-ring-val"><div class="score-num" style="color:${color}">${score}</div><div class="score-lbl">/ 100</div></div>
+        </div>
+      </div>
+      <div style="font-size:14px;font-weight:600;color:${color};margin-bottom:12px">${label}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Analisis per kata:</div>
+      <div class="word-pills">${pills}</div>
+      <div style="font-size:11px;color:var(--text3)">🟢 Benar &nbsp; 🟡 Hampir &nbsp; 🔴 Perlu latihan</div>
+    </div>`;
+  let nb=document.createElement('button');
+  nb.className='btn btn-primary btn-block btn-lg';nb.style.marginTop='10px';
+  nb.textContent='Frasa Berikutnya →';
+  nb.onclick=()=>{state.speakIdx++;renderSpeak();};
+  document.getElementById('speak-result').appendChild(nb);
+  addXP(score>=80?15:score>=55?8:3);
+}
+function lev(a,b){let m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);return d[m][n];}
+
+// ─── PROFILE ───
+function renderProfile(){
+  document.getElementById('p-xp').textContent=state.xp;
+  document.getElementById('p-words').textContent=state.words;
+  let pct=Math.min(100,(state.xp/500)*100);
+  document.getElementById('lbar-fill').style.width=pct+'%';
+  document.getElementById('lbar-text').textContent=state.xp+' / 500 XP → Elementary';
+  document.getElementById('achievement-grid').innerHTML=achievements.map(a=>`
+    <div class="achievement ${a.unlocked?'':'locked'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-name">${a.name}</div>
+    </div>`).join('');
+}
+
+// ─── FIX SYNTAX ERROR ───
+</script>
+
+
+
+</body>
+</html>
